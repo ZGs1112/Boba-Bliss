@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Boba Bliss - E-Commerce</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #fff8f0;
+      margin: 0;
+      padding: 0;
+    }
+    nav {
+      background-color: #8b5d5d;
+      padding: 15px;
+      text-align: center;
+    }
+    nav button {
+      background: none;
+      border: none;
+      color: white;
+      font-weight: bold;
+      margin: 0 15px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    section {
+      display: none;
+      padding: 40px 20px;
+      max-width: 1000px;
+      margin: auto;
+    }
+    section.active {
+      display: block;
+    }
+    h1, h2 {
+      text-align: center;
+      color: #6b4f4f;
+    }
+    .center {
+      text-align: center;
+    }
+    .product-container {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    .product {
+      background: #f9f3f0;
+      padding: 15px;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      text-align: center;
+    }
+    .product img {
+      max-width: 100%;
+      height: 150px;
+      object-fit: cover;
+    }
+    .buttons {
+      margin-top: 10px;
+    }
+    button.action {
+      margin: 5px;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+    #buyBtn {
+      display: block;
+      margin: 30px auto;
+      padding: 10px 30px;
+      font-size: 18px;
+      background-color: #8b5d5d;
+      color: white;
+      border: none;
+      border-radius: 5px;
+    }
+    .warning {
+      color: red;
+      text-align: center;
+      display: none;
+    }
+    .info-box {
+      background-color: #f5e7e0;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+      max-width: 600px;
+      margin: auto;
+    }
+    ul {
+      text-align: left;
+      max-width: 500px;
+      margin: 20px auto;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav>
+    <button onclick="showTab('home')">Home</button>
+    <button onclick="showTab('menu')">Menu</button>
+    <button onclick="showTab('rewards')">Rewards</button>
+    <button onclick="showTab('members')">Members</button>
+  </nav>
+
+  <!-- Home -->
+  <section id="home" class="active">
+    <h1>🧋 Boba Bliss</h1>
+    <h2>“Sip happiness in every cup!”</h2>
+    <p class="center">Welcome to Boba Bliss – your go-to Milk Tea paradise. Click on the Menu to start shopping!</p>
+  </section>
+
+  <!-- Menu -->
+  <section id="menu">
+    <h2>🧾 Menu</h2>
+    <p class="warning" id="warning">⚠️ Cart is empty. Please add items before buying!</p>
+    <div class="product-container" id="products"></div>
+    <button id="buyBtn">Buy Now</button>
+  </section>
+
+  <!-- Rewards -->
+  <section id="rewards">
+    <h2>🎁 Rewards</h2>
+    <div class="info-box">
+      <p><strong>Buy 3 Brown Sugar Boba</strong> and get 1 FREE on your next purchase!</p>
+      <p><strong>Spend over ₱200</strong> and receive a free reusable straw set!</p>
+    </div>
+  </section>
+
+  <!-- Members -->
+  <section id="members">
+    <h2>💳 Membership</h2>
+    <div class="info-box">
+      <p>Become a Boba Bliss Member today and enjoy these perks:</p>
+      <ul>
+        <li>✔ 10% OFF on every order</li>
+        <li>✔ Early access to new flavors</li>
+        <li>✔ Monthly member-only coupons</li>
+        <li>✔ Free drink on your birthday!</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- JavaScript -->
+  <script>
+    function showTab(tabId) {
+      document.querySelectorAll("section").forEach(section => {
+        section.classList.remove("active");
+      });
+      document.getElementById(tabId).classList.add("active");
+    }
+
+    // Milk Tea Data
+    const items = [
+      { name: "Classic Milk Tea", price: 50 },
+      { name: "Wintermelon", price: 60 },
+      { name: "Taro Milk Tea", price: 65 },
+      { name: "Okinawa", price: 70 },
+      { name: "Matcha Milk Tea", price: 70 },
+      { name: "Thai Milk Tea", price: 60 },
+      { name: "Brown Sugar Boba", price: 75 },
+      { name: "Strawberry Milk Tea", price: 65 },
+      { name: "Hokkaido Milk Tea", price: 70 },
+      { name: "Chocolate Milk Tea", price: 60 },
+    ];
+
+    const cart = Array(items.length).fill(0);
+    const productContainer = document.getElementById('products');
+
+    function renderProducts() {
+      productContainer.innerHTML = '';
+      items.forEach((item, index) => {
+        const product = document.createElement('div');
+        product.className = 'product';
+        product.innerHTML = `
+          <h3>${item.name}</h3>
+          <img src="https://t3.ftcdn.net/jpg/05/85/01/30/360_F_585013047_dTpviLEBPhqN88HWFmZvVez15UZruj2L.jpg" alt="${item.name}">
+          <p>₱${item.price}</p>
+          <p>Quantity: <span id="qty-${index}">${cart[index]}</span></p>
+          <div class="buttons">
+            <button class="action" onclick="addToCart(${index})">Add to Cart</button>
+            <button class="action" onclick="removeFromCart(${index})">Remove</button>
+          </div>
+        `;
+        productContainer.appendChild(product);
+      });
+    }
+
+    function addToCart(index) {
+      if (cart[index] < 10) {
+        cart[index]++;
+        updateQuantity(index);
+      }
+    }
+
+    function removeFromCart(index) {
+      if (cart[index] > 0) {
+        cart[index]--;
+        updateQuantity(index);
+      }
+    }
+
+    function updateQuantity(index) {
+      document.getElementById(`qty-${index}`).innerText = cart[index];
+    }
+
+    document.getElementById("buyBtn").addEventListener("click", () => {
+      const totalItems = cart.reduce((a, b) => a + b, 0);
+      if (totalItems === 0) {
+        document.getElementById("warning").style.display = "block";
+        return;
+      }
+
+      document.getElementById("warning").style.display = "none";
+
+      let totalPrice = 0;
+      let summary = "🧋 Order Summary:\n";
+      items.forEach((item, i) => {
+        if (cart[i] > 0) {
+          summary += `- ${item.name} x ${cart[i]} = ₱${item.price * cart[i]}\n`;
+          totalPrice += item.price * cart[i];
+        }
+      });
+
+      summary += `\n🧾 Total: ₱${totalPrice}`;
+      alert(summary);
+    });
+
+    // Load Products
+    renderProducts();
+  </script>
+</body>
+</html>
